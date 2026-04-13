@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🔥 Git Wrapped
 
-## Getting Started
+**Spotify Wrapped, but for your GitHub.**
 
-First, run the development server:
+👉 **[git-wrapped-nu.vercel.app](https://git-wrapped-nu.vercel.app)**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Connect your GitHub account and get a cinematic, story-style reveal of your coding year — your stats, languages, habits, and coder archetype.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## What It Does
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Git Wrapped analyzes your GitHub activity and presents it as a tap-through story experience — full-screen animated cards with cyberpunk audio, just like Spotify Wrapped.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 📊 Your Year in Numbers
+Total commits, active repos, longest streak, and languages used — with counting animations.
 
-## Learn More
+### 🟩 Commit Heatmap
+Your full-year contribution grid, animated cell-by-cell.
 
-To learn more about Next.js, take a look at the following resources:
+### 🌐 Language Breakdown
+Your top languages ranked with animated bar charts. See which language dominated your year.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### ⏰ Productivity Clock
+A radial chart showing when you code. Are you a Night Owl 🌙, Early Bird 🌅, or 9-to-5er ☀️?
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 💬 Commit Vibes
+Your commit messages categorized — feat ✨, fix 🐛, refactor ♻️, wip 🚧, docs 📝 — plus your most-used word.
 
-## Deploy on Vercel
+### 🎭 Coder Archetype
+One of 8 personalities based on your coding behavior:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| | Archetype | You if... |
+|---|-----------|-----------|
+| 🌙 | The Midnight Refactorer | You code late & mostly refactor |
+| 🎯 | The One-Commit Wonder | Quality over quantity |
+| 🔥 | The Streak Machine | 30+ day streak |
+| 🌍 | The Polyglot | 5+ languages |
+| ⚔️ | The Weekend Warrior | 35%+ weekend commits |
+| 🌅 | The Early Bird | Peak hours 5–8am |
+| 🔧 | The Fix-It Felix | More fixes than features |
+| 🏭 | The Feature Factory | You ship features nonstop |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 📸 Share
+Download a summary card as PNG or copy a share link.
+
+## 🎵 Audio
+
+Toggle the 🔇 button for a cyberpunk ambient soundscape — dark synth drones, random digital glitches, and transition effects. All synthesized in real-time via Web Audio API.
+
+## 🛠 Built With
+
+Next.js · TypeScript · Tailwind CSS · Framer Motion · NextAuth.js · Web Audio API
