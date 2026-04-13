@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Specs — Git Wrapped & Cartographer</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface-2: #1a1a26;
+    --border: #2a2a3a;
+    --text: #e8e6f0;
+    --text-dim: #8a889a;
+    --accent-git: #f97316;
+    --accent-git-dim: rgba(249, 115, 22, 0.15);
+    --accent-cart: #06d6a0;
+    --accent-cart-dim: rgba(6, 214, 160, 0.15);
+    --danger: #ef4444;
+    --warning: #eab308;
+    --success: #22c55e;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --display: 'Playfair Display', serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.7;
+    padding: 0;
+  }
+
+  .hero {
+    padding: 80px 40px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(249,115,22,0.08) 0%, rgba(6,214,160,0.05) 50%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero h1 {
+    font-family: var(--display);
+    font-size: 3rem;
+    font-weight: 900;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+  }
+
+  .hero h1 .git { color: var(--accent-git); }
+  .hero h1 .cart { color: var(--accent-cart); }
+  .hero h1 .amp { color: var(--text-dim); font-weight: 400; }
+
+  .hero p {
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 40px;
+    margin-bottom: 40px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+    padding-top: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab {
+    padding: 10px 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .tab:hover { border-color: var(--text-dim); }
+  .tab.active-git { background: var(--accent-git-dim); border-color: var(--accent-git); color: var(--accent-git); }
+  .tab.active-cart { background: var(--accent-cart-dim); border-color: var(--accent-cart); color: var(--accent-cart); }
+
+  .content { max-width: 900px; margin: 0 auto; padding: 0 40px 80px; }
+
+  .project-section { display: none; }
+  .project-section.active { display: block; }
+
+  .section-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+  }
+
+  .section-block h2 {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .git-accent { color: var(--accent-git); }
+  .cart-accent { color: var(--accent-cart); }
+
+  .section-block h2::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  h3 {
+    font-family: var(--sans);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 20px 0 10px;
+  }
+
+  h3:first-of-type { margin-top: 0; }
+
+  p, li {
+    color: var(--text);
+    font-size: 0.95rem;
+    line-height: 1.75;
+  }
+
+  .dim { color: var(--text-dim); }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+
+  @media (max-width: 700px) {
+    .feature-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2rem; }
+    .content { padding: 0 20px 60px; }
+    .section-block { padding: 24px 20px; }
+    .tabs { gap: 4px; padding: 8px 16px; }
+    .tab { padding: 8px 16px; font-size: 0.75rem; }
+  }
+
+  .feature-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+
+  .feature-card .label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .feature-card .title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 6px;
+  }
+
+  .feature-card .desc {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .phase {
+    border-left: 3px solid var(--border);
+    padding-left: 24px;
+    margin: 20px 0;
+    position: relative;
+  }
+
+  .phase::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 4px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--bg);
+  }
+
+  .phase.git::before { border-color: var(--accent-git); background: var(--accent-git-dim); }
+  .phase.cart::before { border-color: var(--accent-cart); background: var(--accent-cart-dim); }
+
+  .phase-title {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .phase-time {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  .phase ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .phase li {
+    font-size: 0.88rem;
+    padding: 3px 0;
+    position: relative;
+    padding-left: 18px;
+  }
+
+  .phase li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--text-dim);
+  }
+
+  .tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .tech-tag {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    padding: 4px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  .risk-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .risk-item:last-child { border: none; }
+
+  .risk-level {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    height: fit-content;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .risk-high { background: rgba(239,68,68,0.15); color: var(--danger); }
+  .risk-med { background: rgba(234,179,8,0.15); color: var(--warning); }
+  .risk-low { background: rgba(34,197,94,0.15); color: var(--success); }
+
+  .risk-text .risk-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 2px;
+  }
+
+  .risk-text .risk-desc {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .callout {
+    border-radius: 8px;
+    padding: 20px;
+    margin: 16px 0;
+    font-size: 0.9rem;
+  }
+
+  .callout-git { background: var(--accent-git-dim); border-left: 3px solid var(--accent-git); }
+  .callout-cart { background: var(--accent-cart-dim); border-left: 3px solid var(--accent-cart); }
+
+  .callout strong { display: block; margin-bottom: 4px; }
+
+  .arch-diagram {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin: 16px 0;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.8;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--text-dim);
+  }
+
+  .mvp-scope {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin: 16px 0;
+  }
+
+  .mvp-scope h4 {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .in-out {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 700px) {
+    .in-out { grid-template-columns: 1fr; }
+  }
+
+  .in-list, .out-list { list-style: none; padding: 0; }
+
+  .in-list li, .out-list li {
+    font-size: 0.85rem;
+    padding: 4px 0;
+    padding-left: 22px;
+    position: relative;
+  }
+
+  .in-list li::before { content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700; }
+  .out-list li::before { content: '✗'; position: absolute; left: 0; color: var(--danger); font-weight: 700; }
+
+  .in-label, .out-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .in-label { color: var(--success); }
+  .out-label { color: var(--danger); }
+
+  .metric-row {
+    display: flex;
+    gap: 16px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+
+  .metric {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .metric .val {
+    font-family: var(--mono);
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .metric .lbl {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1><span class="git">Git Wrapped</span> <span class="amp">&</span> <span class="cart">Cartographer</span></h1>
+  <p>Full project specs, features, architecture, build phases, risks, and scope boundaries. Review everything before writing a single line of code.</p>
+</div>
+
+<div class="tabs">
+  <button class="tab active-git" onclick="switchTab('git')">Git Wrapped</button>
+  <button class="tab" onclick="switchTab('cart')">Cartographer</button>
+</div>
+
+<div class="content">
+
+  <!-- ==================== GIT WRAPPED ==================== -->
+  <div id="git" class="project-section active">
+
+    <div class="section-block">
+      <h2 class="git-accent">The Concept</h2>
+      <p>Spotify Wrapped, but for your GitHub. Connect your GitHub account via OAuth, and the app generates a beautiful, animated, shareable year-in-review — revealing patterns in your coding life you never noticed.</p>
+
+      <div class="callout callout-git">
+        <strong>The One-Liner Pitch</strong>
+        "Discover your coding personality. Connect GitHub. Get your Wrapped."
+      </div>
+
+      <div class="metric-row">
+        <div class="metric"><div class="val git-accent">2–3 days</div><div class="lbl">Build time (V1)</div></div>
+        <div class="metric"><div class="val git-accent">High</div><div class="lbl">Shareability</div></div>
+        <div class="metric"><div class="val git-accent">Medium</div><div class="lbl">Technical depth</div></div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="git-accent">Core Features — V1</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="label git-accent">Stat</div>
+          <div class="title">Commit Heatmap</div>
+          <div class="desc">A year-long calendar heatmap showing your most active days. Highlights your longest streak and your "dead zones."</div>
+        </div>
+        <div class="feature-card">
+          <div class="label git-accent">Stat</div>
+          <div class="title">Language Breakdown</div>
+          <div class="desc">Pie/donut chart of languages used. Identifies your "comfort language" (most used) vs your "adventure language" (least used but present).</div>
+        </div>
+        <div class="feature-card">
+          <div class="label git-accent">Stat</div>
+          <div class="title">Productivity Clock</div>
+          <div class="desc">Radial chart of your most productive hours. Are you a night owl or a morning committer? Shows your peak coding window.</div>
+        </div>
+        <div class="feature-card">
+          <div class="label git-accent">Stat</div>
+          <div class="title">Commit Message Vibes</div>
+          <div class="desc">Simple sentiment analysis on your commit messages. Percentage of "fix" vs "feat" vs "refactor" vs "WIP". Your most-used word.</div>
+        </div>
+        <div class="feature-card">
+          <div class="label git-accent">Personality</div>
+          <div class="title">Coder Archetype</div>
+          <div class="desc">Based on your patterns, assigns a fun personality type: "The Midnight Refactorer," "The One-Commit Wonder," "The Streak Machine," "The Polyglot," etc.</div>
+        </div>
+        <div class="feature-card">
+          <div class="label git-accent">Share</div>
+          <div class="title">Shareable Card</div>
+          <div class="desc">One-click generates a beautiful OG-image-ready card with your stats. Optimized for Twitter/LinkedIn sharing. This is the viral engine.</div>
+        </div>
+      </div>
+
+      <div class="mvp-scope">
+        <h4>Scope Boundary</h4>
+        <div class="in-out">
+          <div>
+            <span class="in-label">V1 — In Scope</span>
+            <ul class="in-list">
+              <li>GitHub OAuth login</li>
+              <li>Public repos analysis</li>
+              <li>5–6 stat cards with animations</li>
+              <li>Coder archetype assignment</li>
+              <li>Static shareable image export</li>
+              <li>Responsive web app</li>
+            </ul>
+          </div>
+          <div>
+            <span class="out-label">NOT V1 — Resist This</span>
+            <ul class="out-list">
+              <li>Private repo access</li>
+              <li>Team/org comparisons</li>
+              <li>Historical year-over-year trends</li>
+              <li>AI-generated "coding advice"</li>
+              <li>Leaderboards or social features</li>
+              <li>GitLab / Bitbucket support</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="git-accent">Tech Stack</h2>
+      <h3>Recommended</h3>
+      <div class="tech-stack">
+        <span class="tech-tag">Next.js 14 (App Router)</span>
+        <span class="tech-tag">TypeScript</span>
+        <span class="tech-tag">Tailwind CSS</span>
+        <span class="tech-tag">Framer Motion</span>
+        <span class="tech-tag">GitHub REST API v3</span>
+        <span class="tech-tag">NextAuth.js</span>
+        <span class="tech-tag">html-to-image</span>
+        <span class="tech-tag">Vercel (deploy)</span>
+      </div>
+      <p class="dim" style="margin-top:12px;font-size:0.85rem;">Why Next.js over a Spring Boot backend? For this project, you don't need a separate backend. GitHub API calls happen server-side via Next.js API routes. OAuth is handled by NextAuth. This keeps your infra simple and your deploy instant on Vercel. Your Java/Spring skills are better showcased elsewhere — this project should showcase frontend polish and product thinking.</p>
+
+      <h3>Architecture Flow</h3>
+      <div class="arch-diagram">User clicks "Connect GitHub"
+       ↓
+NextAuth → GitHub OAuth → access_token stored in session
+       ↓
+API Route: /api/analyze
+       ↓
+Fetches from GitHub API (server-side):
+  → GET /users/{user}/repos          (list repos)
+  → GET /repos/{owner}/{repo}/commits (per repo, paginated)
+  → GET /repos/{owner}/{repo}/languages (per repo)
+       ↓
+Aggregation layer (server-side):
+  → Builds commit heatmap data
+  → Calculates language percentages
+  → Extracts commit hour distribution
+  → Parses commit messages for sentiment
+  → Runs archetype algorithm
+       ↓
+Returns JSON → Frontend renders animated cards
+       ↓
+Share button → html-to-image → downloads PNG / copies link</div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="git-accent">Build Phases</h2>
+
+      <div class="phase git">
+        <div class="phase-title">Phase 1 — Skeleton & Auth</div>
+        <div class="phase-time">Day 1, Morning (3–4 hours)</div>
+        <ul>
+          <li>Next.js project setup with TypeScript + Tailwind</li>
+          <li>GitHub OAuth via NextAuth.js</li>
+          <li>Landing page with "Connect GitHub" button</li>
+          <li>Verify token → fetch user profile → display username</li>
+        </ul>
+      </div>
+
+      <div class="phase git">
+        <div class="phase-title">Phase 2 — Data Pipeline</div>
+        <div class="phase-time">Day 1, Afternoon (4–5 hours)</div>
+        <ul>
+          <li>API route that fetches all public repos</li>
+          <li>Paginated commit fetching (handle rate limits!)</li>
+          <li>Language aggregation across repos</li>
+          <li>Commit timestamp extraction → hour/day matrix</li>
+          <li>Commit message keyword extraction</li>
+          <li>Archetype classification logic</li>
+        </ul>
+      </div>
+
+      <div class="phase git">
+        <div class="phase-title">Phase 3 — UI & Animations</div>
+        <div class="phase-time">Day 2, Full Day (8–10 hours)</div>
+        <ul>
+          <li>Results page layout — vertical scroll of stat cards</li>
+          <li>Commit heatmap component (custom SVG grid)</li>
+          <li>Language donut chart (animated on scroll)</li>
+          <li>Productivity clock (radial chart with Framer Motion)</li>
+          <li>Commit message vibes (animated counters)</li>
+          <li>Archetype reveal card (dramatic entrance animation)</li>
+          <li>Scroll-triggered staggered reveals for each section</li>
+        </ul>
+      </div>
+
+      <div class="phase git">
+        <div class="phase-title">Phase 4 — Share & Polish</div>
+        <div class="phase-time">Day 3, Half Day (4–5 hours)</div>
+        <ul>
+          <li>Shareable card generation (html-to-image)</li>
+          <li>OG meta tags for link preview when shared</li>
+          <li>Loading states & error handling</li>
+          <li>Mobile responsiveness pass</li>
+          <li>Deploy to Vercel</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="git-accent">Risks & Gotchas</h2>
+
+      <div class="risk-item">
+        <span class="risk-level risk-high">HIGH</span>
+        <div class="risk-text">
+          <div class="risk-title">GitHub API Rate Limits</div>
+          <div class="risk-desc">Unauthenticated: 60 req/hr. Authenticated: 5,000 req/hr. If a user has 50+ repos, fetching commits per repo eats this fast. Mitigation: batch requests, cache results in session, only fetch repos with commits in the target year. Consider using GraphQL API instead of REST — single query can fetch much more data.</div>
+        </div>
+      </div>
+
+      <div class="risk-item">
+        <span class="risk-level risk-med">MED</span>
+        <div class="risk-text">
+          <div class="risk-title">Large Accounts = Slow Analysis</div>
+          <div class="risk-desc">A user with 200 repos and thousands of commits will have a long wait. Mitigation: show a progress bar ("Analyzing 34 of 127 repos..."), stream results as they come in, set a reasonable repo limit (top 50 by recent activity).</div>
+        </div>
+      </div>
+
+      <div class="risk-item">
+        <span class="risk-level risk-med">MED</span>
+        <div class="risk-text">
+          <div class="risk-title">Commit Authorship Ambiguity</div>
+          <div class="risk-desc">Users may have commits under different email addresses. GitHub API matches by authenticated user for their own repos, but forked repos may not attribute correctly. Mitigation: filter by authenticated user's email(s) from profile.</div>
+        </div>
+      </div>
+
+      <div class="risk-item">
+        <span class="risk-level risk-low">LOW</span>
+        <div class="risk-text">
+          <div class="risk-title">Shareable Image Quality</div>
+          <div class="risk-desc">html-to-image can produce blurry results at certain DPIs. Mitigation: render at 2x resolution, use a dedicated "share card" component that's designed for static rendering (no animations, fixed dimensions).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="git-accent">What Makes It Interview-Worthy</h2>
+      <p>When a recruiter or interviewer sees this on your resume, here's what they should take away:</p>
+      <p style="margin-top:12px"><strong>Product thinking:</strong> You didn't just build a CRUD app. You identified a format (Wrapped) that people love, applied it to a developer context, and made it shareable — that's growth-aware product design.</p>
+      <p style="margin-top:8px"><strong>API fluency:</strong> You handled OAuth, paginated API calls, rate limiting, and data aggregation from a real-world API with real-world constraints.</p>
+      <p style="margin-top:8px"><strong>Frontend craft:</strong> Scroll-triggered animations, custom data visualizations, responsive design, image generation — this is the kind of polish that separates "I can code" from "I can ship."</p>
+      <p style="margin-top:8px"><strong>Virality by design:</strong> The shareable card isn't an afterthought — it's the distribution mechanism. You thought about how people discover the product.</p>
+    </div>
+
+  </div>
+
+  <!-- ==================== CARTOGRAPHER ==================== -->
+  <div id="cart" class="project-section">
+
+    <div class="section-block">
+      <h2 class="cart-accent">The Concept</h2>
+      <p>A privacy-first browser extension + web app that maps your internet. It watches your browsing (with explicit permission), processes everything locally, and builds a beautiful, explorable visualization of your digital world — clusters, trails, territories, and rabbit holes rendered as a living map.</p>
+
+      <div class="callout callout-cart">
+        <strong>The One-Liner Pitch</strong>
+        "Your internet, mapped. See where you go, what pulls you in, and the rabbit holes you fall down — all processed locally, never leaving your machine."
+      </div>
+
+      <div class="metric-row">
+        <div class="metric"><div class="val cart-accent">2–3 weeks</div><div class="lbl">Build time (V1)</div></div>
+        <div class="metric"><div class="val cart-accent">Very High</div><div class="lbl">Technical depth</div></div>
+        <div class="metric"><div class="val cart-accent">Medium</div><div class="lbl">Shareability</div></div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="cart-accent">Privacy Architecture — The Foundation</h2>
+      <p>This is the single most important design decision. The entire project's credibility rests on this being genuinely privacy-first, not just privacy-marketed.</p>
+
+      <h3>The Rules</h3>
+      <p><strong>Rule 1:</strong> Raw URLs never leave the browser. The extension processes and categorizes locally before storing anything.</p>
+      <p style="margin-top:6px"><strong>Rule 2:</strong> No remote server ever receives browsing data. The "backend" is IndexedDB in the browser, or optionally a local SQLite file.</p>
+      <p style="margin-top:6px"><strong>Rule 3:</strong> The web visualization reads from local storage only. If you build a companion web app, it pulls data from the extension via local messaging — never from a server.</p>
+      <p style="margin-top:6px"><strong>Rule 4:</strong> Export/import is user-controlled. Users can export their map data as a JSON file, import on another machine. No cloud sync.</p>
+      <p style="margin-top:6px"><strong>Rule 5:</strong> The extension's permissions are minimal. It only needs <code>tabs</code> (to read the current tab's URL and title) and <code>storage</code>. No <code>webRequest</code>, no <code>history</code> bulk access.</p>
+
+      <div class="callout callout-cart">
+        <strong>Why This Architecture Is a Resume Flex</strong>
+        You're demonstrating that you can build a useful data product under hard privacy constraints. This is exactly the kind of thinking companies like Apple, Signal, and privacy-focused startups look for. "I built something cool with your data" is easy. "I built something cool without ever seeing your data" is hard and impressive.
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="cart-accent">Core Features — V1</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="label cart-accent">Map</div>
+          <div class="title">Domain Clusters</div>
+          <div class="desc">Sites you visit are grouped into clusters — "Work," "Social," "Learning," "Shopping," "Entertainment." Clusters are auto-detected by domain patterns and visit frequency. Rendered as distinct continents or islands on the map.</div>
+        </div>
+        <div class="feature-card">
+          <div class="label cart-accent">Map</div>
+          <div class="title">Territory Size</div>
+          <div class="desc">The more time you spend on a domain, the larger its territory on the map. YouTube might be a massive continent; that random blog you visited once is a tiny island.</div>
+        </div>
+        <div class="feature-card">
+          <div class="label cart-accent">Visual</div>
+          <div class="title">Rabbit Hole Trails</div>
+          <div class="desc">When you click from one site to another in quick succession, it draws a "trail" between them. Chains of 5+ sites become visible rabbit holes on the map. "Oh, that's the night I went from Reddit to Wikipedia to obscure forums about deep-sea creatures."</div>
+        </div>
+        <div class="feature-card">
+          <div class="label cart-accent">Visual</div>
+          <div class="title">Time-of-Day Lighting</div>
+          <div class="desc">The map shifts from bright to dark based on when you browse. Morning browsing = sunrise colors. Late-night rabbit holes = deep blue/purple. Your map tells a story about when you're online.</div>
+        </div>
+        <div class="feature-card">
+          <div class="label cart-accent">Insight</div>
+          <div class="title">Weekly Digest</div>
+          <div class="desc">A small popup summary: "This week you spent 12 hours in the 'Work' cluster, 8 hours in 'Entertainment,' and fell into 3 rabbit holes. Your deepest rabbit hole was 14 sites long."</div>
+        </div>
+        <div class="feature-card">
+          <div class="label cart-accent">Control</div>
+          <div class="title">Incognito Zones</div>
+          <div class="desc">User can mark specific domains as "invisible" — they're never tracked, never appear on the map. Essential for user trust. Could also pause tracking globally with one click.</div>
+        </div>
+      </div>
+
+      <div class="mvp-scope">
+        <h4>Scope Boundary</h4>
+        <div class="in-out">
+          <div>
+            <span class="in-label">V1 — In Scope</span>
+            <ul class="in-list">
+              <li>Chrome extension (Manifest V3)</li>
+              <li>Local-only data storage (IndexedDB)</li>
+              <li>Domain-level tracking (not page-level)</li>
+              <li>Force-directed graph visualization</li>
+              <li>Basic auto-clustering by domain category</li>
+              <li>Rabbit hole detection (sequential visits)</li>
+              <li>Time-based territory sizing</li>
+              <li>Pause/resume tracking toggle</li>
+              <li>Domain blocklist (incognito zones)</li>
+            </ul>
+          </div>
+          <div>
+            <span class="out-label">NOT V1 — Resist This</span>
+            <ul class="out-list">
+              <li>Page-level content analysis</li>
+              <li>AI-powered categorization</li>
+              <li>Cloud sync or accounts</li>
+              <li>Firefox / Safari support</li>
+              <li>Social features or sharing</li>
+              <li>Productivity scoring or "screen time" moralizing</li>
+              <li>Full browsing history import</li>
+              <li>Cross-device sync</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="cart-accent">Tech Stack</h2>
+      <h3>Extension</h3>
+      <div class="tech-stack">
+        <span class="tech-tag">Chrome Extension (Manifest V3)</span>
+        <span class="tech-tag">TypeScript</span>
+        <span class="tech-tag">IndexedDB (via Dexie.js)</span>
+        <span class="tech-tag">Service Worker (background)</span>
+      </div>
+
+      <h3>Visualization (New Tab Page or Popup)</h3>
+      <div class="tech-stack">
+        <span class="tech-tag">React</span>
+        <span class="tech-tag">D3.js (force-directed graph)</span>
+        <span class="tech-tag">Canvas or WebGL (for performance)</span>
+        <span class="tech-tag">Framer Motion (UI transitions)</span>
+        <span class="tech-tag">Tailwind CSS</span>
+      </div>
+
+      <p class="dim" style="margin-top:16px;font-size:0.85rem;"><strong>Why D3 + Canvas?</strong> A force-directed graph with 100+ nodes (domains) and edges (trails) will choke the DOM if rendered as SVG. Canvas gives you smooth 60fps even with hundreds of nodes. D3 handles the physics simulation; you render to Canvas manually. This is the technically impressive part — it shows you understand performance at a level beyond "I used a charting library."</p>
+
+      <h3>Architecture</h3>
+      <div class="arch-diagram">
+EXTENSION (runs in browser)
+├── Service Worker (background.js)
+│   ├── Listens: chrome.tabs.onActivated
+│   ├── Listens: chrome.tabs.onUpdated
+│   ├── Extracts: domain, timestamp, referrer tab
+│   ├── Checks: blocklist (skip if blocked)
+│   ├── Calculates: time spent (diff between tab switches)
+│   └── Writes → IndexedDB via Dexie.js
+│
+├── IndexedDB Schema
+│   ├── visits: { domain, timestamp, duration_ms, from_domain }
+│   ├── domains: { domain, category, total_time, visit_count, color }
+│   ├── trails: { from_domain, to_domain, timestamp, session_id }
+│   └── settings: { blocklist[], tracking_paused, theme }
+│
+├── Popup (quick controls)
+│   ├── Pause/resume toggle
+│   ├── Current session stats
+│   └── "Open Map" button
+│
+└── New Tab Override (the map)
+    ├── React app
+    ├── Reads from IndexedDB
+    ├── D3 force simulation → Canvas renderer
+    ├── Cluster detection (domain categorization)
+    ├── Trail rendering (rabbit holes)
+    └── Time-of-day theming</div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="cart-accent">Build Phases</h2>
+
+      <div class="phase cart">
+        <div class="phase-title">Phase 1 — Extension Skeleton</div>
+        <div class="phase-time">Days 1–2</div>
+        <ul>
+          <li>Manifest V3 setup, service worker, permissions</li>
+          <li>Tab event listeners (onActivated, onUpdated)</li>
+          <li>IndexedDB schema via Dexie.js</li>
+          <li>Basic logging: domain + timestamp + duration tracking</li>
+          <li>Blocklist implementation</li>
+          <li>Simple popup with pause toggle and "sites tracked today" count</li>
+        </ul>
+      </div>
+
+      <div class="phase cart">
+        <div class="phase-title">Phase 2 — Data Layer</div>
+        <div class="phase-time">Days 3–4</div>
+        <ul>
+          <li>Session detection (group visits within a browsing session)</li>
+          <li>Trail recording (from_domain → to_domain when navigating)</li>
+          <li>Rabbit hole detection (5+ sequential unique domains in 1 session)</li>
+          <li>Domain categorization engine (rule-based: social, work, shopping, etc.)</li>
+          <li>Time aggregation queries (total time per domain, per day, per week)</li>
+        </ul>
+      </div>
+
+      <div class="phase cart">
+        <div class="phase-title">Phase 3 — The Map (Core Visual)</div>
+        <div class="phase-time">Days 5–10</div>
+        <ul>
+          <li>New Tab page override with React</li>
+          <li>D3 force-directed layout reading from IndexedDB</li>
+          <li>Canvas renderer for nodes (domains) and edges (trails)</li>
+          <li>Node sizing based on time spent</li>
+          <li>Cluster coloring by category</li>
+          <li>Hover interactions (show domain name, time, visit count)</li>
+          <li>Zoom and pan controls</li>
+          <li>Rabbit hole highlighting (click a trail to see the full path)</li>
+        </ul>
+      </div>
+
+      <div class="phase cart">
+        <div class="phase-title">Phase 4 — Polish & Delight</div>
+        <div class="phase-time">Days 11–14</div>
+        <ul>
+          <li>Time-of-day theming (warm morning → cool night palette)</li>
+          <li>Animated transitions when new data arrives</li>
+          <li>Weekly digest popup</li>
+          <li>Data export (JSON) / import functionality</li>
+          <li>Onboarding flow explaining privacy architecture</li>
+          <li>Chrome Web Store listing prep (screenshots, description)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="cart-accent">Risks & Gotchas</h2>
+
+      <div class="risk-item">
+        <span class="risk-level risk-high">HIGH</span>
+        <div class="risk-text">
+          <div class="risk-title">Manifest V3 Service Worker Lifecycle</div>
+          <div class="risk-desc">V3 service workers are ephemeral — Chrome kills them after ~30 seconds of inactivity. Your duration tracking logic must handle the worker being killed mid-session. Mitigation: Use chrome.alarms API to periodically wake the worker. Store "last active tab" timestamp and calculate duration on the next event, not continuously.</div>
+        </div>
+      </div>
+
+      <div class="risk-item">
+        <span class="risk-level risk-high">HIGH</span>
+        <div class="risk-text">
+          <div class="risk-title">Canvas Performance with Large Datasets</div>
+          <div class="risk-desc">After weeks of browsing, you could have 500+ unique domains and thousands of trails. Naive rendering will lag. Mitigation: Viewport culling (only render visible nodes), level-of-detail (small nodes become dots when zoomed out), aggregate old data into weekly summaries.</div>
+        </div>
+      </div>
+
+      <div class="risk-item">
+        <span class="risk-level risk-med">MED</span>
+        <div class="risk-text">
+          <div class="risk-title">Domain Categorization Accuracy</div>
+          <div class="risk-desc">Rule-based categorization ("github.com → Work," "youtube.com → Entertainment") is limited. Many domains are ambiguous. Mitigation: Start with a curated list of top 500 domains. For unknown domains, use a "miscellaneous" category. Let users manually recategorize domains — this is actually a nice interaction.</div>
+        </div>
+      </div>
+
+      <div class="risk-item">
+        <span class="risk-level risk-med">MED</span>
+        <div class="risk-text">
+          <div class="risk-title">Chrome Web Store Review</div>
+          <div class="risk-desc">Extensions that access browsing data face stricter review. You'll need a clear privacy policy and a justified permissions list. Mitigation: Request only the minimum permissions (tabs + storage). Write a clear, honest privacy policy. The "no data leaves your browser" architecture actually helps here.</div>
+        </div>
+      </div>
+
+      <div class="risk-item">
+        <span class="risk-level risk-low">LOW</span>
+        <div class="risk-text">
+          <div class="risk-title">IndexedDB Storage Limits</div>
+          <div class="risk-desc">Chrome allows extensions ~5% of disk or more, which is typically hundreds of MB. Domain-level data is small. Mitigation: Aggregate data older than 90 days (daily summaries instead of individual visits).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="cart-accent">What Makes It Interview-Worthy</h2>
+      <p>This is a senior-level project. Here's why:</p>
+      <p style="margin-top:12px"><strong>Systems thinking:</strong> You built an extension + data layer + visualization that work together as a coherent system, with explicit architectural constraints (privacy-first, local-only).</p>
+      <p style="margin-top:8px"><strong>Performance engineering:</strong> Canvas rendering, force-directed graph physics, viewport culling, data aggregation for scale — this is the stuff that separates junior from senior engineers.</p>
+      <p style="margin-top:8px"><strong>Privacy-by-design:</strong> You didn't just avoid collecting data — you architected the system so it's structurally impossible to leak data. That's a design philosophy, not just a feature.</p>
+      <p style="margin-top:8px"><strong>Product ambition:</strong> This isn't a tutorial project. It's a product that someone would actually install and use daily. If you publish it on the Chrome Web Store and get even 50 installs, that's a shipped product with real users.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function switchTab(project) {
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.remove('active-git', 'active-cart');
+    });
+    document.querySelectorAll('.project-section').forEach(s => {
+      s.classList.remove('active');
+    });
+
+    document.getElementById(project).classList.add('active');
+
+    const tabs = document.querySelectorAll('.tab');
+    if (project === 'git') {
+      tabs[0].classList.add('active-git');
+    } else {
+      tabs[1].classList.add('active-cart');
+    }
+  }
+</script>
+
+</body>
+</html>
